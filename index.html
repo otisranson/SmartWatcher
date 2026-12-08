@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Driftwatch — information theory on top</title>
+<title>SmartWatcher — information theory on top</title>
 <meta name="description" content="Entropy, Jensen–Shannon divergence, surprisal, mutual information and transfer entropy, applied to the CPU and memory of every service on a server, live or simulated.">
 <style>
 
@@ -170,8 +170,8 @@
 <div id="app">
   <header>
     <h1>Drift<span>watch</span></h1>
-    <p class="tagline">Information theory applied to <code>top</code>. Every service on a server is an information source: each second its CPU lands in a state and its memory moves. Driftwatch learns each service's usual mix and measures, in bits, when a minute stops looking like the last half hour, and which service's trouble spreads to which.</p>
-    <p class="disclaimer"><b>Simulated server, for demonstration only.</b> The machine, processes, connections and faults on this page are made up. Run <code>node driftwatch.js --open</code> to watch your own Linux machine.</p>
+    <p class="tagline">Information theory applied to <code>top</code>. Every service on a server is an information source: each second its CPU lands in a state and its memory moves. SmartWatcher learns each service's usual mix and measures, in bits, when a minute stops looking like the last half hour, and which service's trouble spreads to which.</p>
+    <p class="disclaimer"><b>Simulated server, for demonstration only.</b> The machine, processes, connections and faults on this page are made up. Run <code>node smartwatcher.js --open</code> to watch your own Linux machine.</p>
   </header>
 
   <main>
@@ -185,7 +185,7 @@
         <div class="concept"><h3>Memory as a second source</h3><div class="f">Δ RES ∈ {shrink, flat, grow}</div><p>A leak barely changes CPU, but it turns "flat" seconds into "grow" seconds. The same JSD test on the memory trend catches it, separately from CPU.</p></div>
         <div class="concept"><h3>Mutual information</h3><div class="f">I(X;Y) = H(X) + H(Y) − H(X,Y)</div><p>How many bits knowing one service's drift tells you about another's. It finds services that misbehave together, but it has no direction.</p></div>
         <div class="concept"><h3>Transfer entropy</h3><div class="f">T(X→Y) = H(Yₜ₊₁|Yₜ) − H(Yₜ₊₁|Yₜ,Xₜ)</div><p>Directed information flow: how much X's last minute predicts Y's next one beyond Y's own past. From CPU alone it recovers postgres → api and nginx, the opposite way to the connections.</p></div>
-        <div class="concept"><h3>Run it on your machine</h3><div class="f">node driftwatch.js --open</div><p>The same file is a zero-dependency Node server for Linux. It samples /proc every second, reads systemd's daemons and the socket table, and serves this dashboard on 127.0.0.1.</p></div>
+        <div class="concept"><h3>Run it on your machine</h3><div class="f">node smartwatcher.js --open</div><p>The same file is a zero-dependency Node server for Linux. It samples /proc every second, reads systemd's daemons and the socket table, and serves this dashboard on 127.0.0.1.</p></div>
       </div>
     </section>
 
@@ -242,8 +242,8 @@
     </section>
 
   </main>
-  <footer>Driftwatch · simulated data is seeded and reproducible · <a href="https://github.com/otisranson/Driftwatch">source on GitHub</a></footer>
+  <footer>SmartWatcher · simulated data is seeded and reproducible · <a href="https://github.com/otisranson/SmartWatcher">source on GitHub</a></footer>
 </div>
-<script src="driftwatch.js"></script>
+<script src="smartwatcher.js"></script>
 </body>
 </html>

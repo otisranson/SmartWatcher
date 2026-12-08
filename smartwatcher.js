@@ -1,10 +1,10 @@
 /**
- * Driftwatch — information theory applied to `top`.
+ * SmartWatcher — information theory applied to `top`.
  *
  * One file, two hosts:
  *   • In a browser (index.html) it runs a simulated server: processes, CPU, memory and
  *     socket connections stream in forever, and faults are injected by hand.
- *   • In Node (`node driftwatch.js --open`) it watches this machine: it samples /proc
+ *   • In Node (`node smartwatcher.js --open`) it watches this machine: it samples /proc
  *     every second, reads systemd's daemons and the socket table, and serves the same
  *     dashboard on 127.0.0.1.
  *
@@ -197,7 +197,7 @@
   };
 
   /**
-   * Everything Driftwatch measures about one service over the sample history.
+   * Everything SmartWatcher measures about one service over the sample history.
    * Samples are { t, m: Map(name → { cpu, rss }) }. Windows are calendar minutes;
    * each is compared with all the other minutes (leave-one-out), so the baseline
    * is simply "the last half hour".
@@ -523,12 +523,12 @@
     };
   }
 
-  const Driftwatch = { IT, CPU_ALPHA, MEM_ALPHA, cpuState, memState, noiseFloor, analyzeLane, findEpisodes, dependencies, SERVICES, FAULTS, createMachine, mulberry32 };
+  const SmartWatcher = { IT, CPU_ALPHA, MEM_ALPHA, cpuState, memState, noiseFloor, analyzeLane, findEpisodes, dependencies, SERVICES, FAULTS, createMachine, mulberry32 };
 
   // ════════════════════════════ Live server (Node) ════════════════════════════
 
   /**
-   * `node driftwatch.js`: watch this machine. Samples /proc every second, groups processes
+   * `node smartwatcher.js`: watch this machine. Samples /proc every second, groups processes
    * by systemd service (or program, for anything in a login session), streams the samples
    * to the dashboard over Server-Sent Events and answers /top with processes, daemons and
    * socket connections. All the information theory runs in the page. Listens on 127.0.0.1 only.
@@ -543,12 +543,12 @@
       else if (a === '--sample') opt.sample = Number(argv[++i]);
       else if (a === '--live') continue; // the old flag: live is now the only server mode
       else {
-        console.log('usage: node driftwatch.js [--open] [--port 8765] [--sample 0.1]\n\nWatches this machine and serves the dashboard at http://127.0.0.1:<port>/.\nOpen index.html directly (no server) for the simulated demo.');
+        console.log('usage: node smartwatcher.js [--open] [--port 8765] [--sample 0.1]\n\nWatches this machine and serves the dashboard at http://127.0.0.1:<port>/.\nOpen index.html directly (no server) for the simulated demo.');
         process.exit(a === '-h' || a === '--help' ? 0 : 1);
       }
     }
     if (process.platform !== 'linux') {
-      console.error('driftwatch: live mode reads /proc and systemd, so it needs Linux. Open index.html for the demo.');
+      console.error('smartwatcher: live mode reads /proc and systemd, so it needs Linux. Open index.html for the demo.');
       process.exit(1);
     }
     const http = require('http');
@@ -957,7 +957,7 @@
     process.on('SIGINT', () => process.exit(0));
     process.on('SIGTERM', () => process.exit(0));
 
-    // Serve the dashboard: the same index.html and driftwatch.js as the demo, flagged as live.
+    // Serve the dashboard: the same index.html and smartwatcher.js as the demo, flagged as live.
     const server = http.createServer((req, res) => {
       const url = req.url.split('?')[0];
       if (url === '/events') {
@@ -984,23 +984,23 @@
         );
         return;
       }
-      const file = { '/': 'index.html', '/index.html': 'index.html', '/driftwatch.js': 'driftwatch.js' }[url];
+      const file = { '/': 'index.html', '/index.html': 'index.html', '/smartwatcher.js': 'smartwatcher.js' }[url];
       if (!file) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });
         return res.end('not found');
       }
       let body = fs.readFileSync(path.join(__dirname, file), 'utf8');
-      if (file === 'index.html') body = body.replace('<script src="driftwatch.js">', '<script>window.DRIFTWATCH_LIVE = true;</script>\n<script src="driftwatch.js">');
+      if (file === 'index.html') body = body.replace('<script src="smartwatcher.js">', '<script>window.SMARTWATCHER_LIVE = true;</script>\n<script src="smartwatcher.js">');
       res.writeHead(200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(body);
     });
     server.on('error', (err) => {
-      console.error(err.code === 'EADDRINUSE' ? `driftwatch: port ${opt.port} is busy. Try --port ${opt.port + 1}.` : `driftwatch: ${err.message}`);
+      console.error(err.code === 'EADDRINUSE' ? `smartwatcher: port ${opt.port} is busy. Try --port ${opt.port + 1}.` : `smartwatcher: ${err.message}`);
       process.exit(1);
     });
     server.listen(opt.port, '127.0.0.1', () => {
       const url = `http://127.0.0.1:${opt.port}/`;
-      console.log(`driftwatch: watching ${host}, streaming every ${FINE}s (drift on 1 s samples) · dashboard at ${url}  (Ctrl+C to stop)`);
+      console.log(`smartwatcher: watching ${host}, streaming every ${FINE}s (drift on 1 s samples) · dashboard at ${url}  (Ctrl+C to stop)`);
       if (opt.open) spawn('xdg-open', [url], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
     });
   }
@@ -1028,8 +1028,8 @@
       return d ? `${d}d ${h}h` : `${h}h ${pad(m)}m`;
     };
 
-    // Live mode: `node driftwatch.js` serves this page and streams this machine's samples.
-    const LIVE = !!(root.DRIFTWATCH_LIVE && root.EventSource);
+    // Live mode: `node smartwatcher.js` serves this page and streams this machine's samples.
+    const LIVE = !!(root.SMARTWATCHER_LIVE && root.EventSource);
     const LEAD = 2; // minutes between switching a fault on and it starting
     const GAP = 8; // healthy minutes between repeats of a fault left switched on
     const VIEW_SEC = 600; // the demo's default: ten minutes on screen
@@ -1324,7 +1324,7 @@
     function renderStatus() {
       const parts = [];
       if (LIVE) {
-        parts.push(state.connected ? `<span>● Live · Hostname: <b>${esc(state.host)}</b> · sampling every ${state.interval}s</span>` : '<span class="cd-live">● Disconnected from driftwatch: retrying…</span>');
+        parts.push(state.connected ? `<span>● Live · Hostname: <b>${esc(state.host)}</b> · sampling every ${state.interval}s</span>` : '<span class="cd-live">● Disconnected from smartwatcher: retrying…</span>');
       } else {
         const sec = state.machine.i;
         const ids = Object.keys(state.sched).sort((a, b) => state.sched[a].start - state.sched[b].start);
@@ -1591,7 +1591,7 @@
       const d = t.data;
       const host = $('#top-view');
       if (!d) {
-        host.innerHTML = `<p class="dim">${t.err ? `Can't reach driftwatch: ${esc(t.err)}` : 'Sampling processes…'}</p>`;
+        host.innerHTML = `<p class="dim">${t.err ? `Can't reach smartwatcher: ${esc(t.err)}` : 'Sampling processes…'}</p>`;
         return;
       }
       const usedMem = d.mem.total - d.mem.avail;
@@ -1816,7 +1816,7 @@
         if (!state.fineInterval && state.zoom === STREAM_SEC) state.zoom = VIEW_SEC; // started with --sample 1: no stream
         for (const k of h.fine || []) addTick(k);
         doc.querySelector('.disclaimer').innerHTML = `<b>Live · Hostname: ${esc(h.host)}.</b> Sampling this machine's processes every ${h.fineInterval || h.interval}s. Nothing leaves this computer.`;
-        doc.querySelector('footer').firstChild.textContent = 'Driftwatch · live from this machine · ';
+        doc.querySelector('footer').firstChild.textContent = 'SmartWatcher · live from this machine · ';
         for (const s of h.samples) addSample(s);
         render();
       });
@@ -1871,10 +1871,10 @@
   // ════════════════════════════ Exports / boot ════════════════════════════
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = Driftwatch;
+    module.exports = SmartWatcher;
     if (typeof require === 'function' && require.main === module) runServer();
   } else {
-    root.Driftwatch = Driftwatch;
+    root.SmartWatcher = SmartWatcher;
     if (root.document) {
       const boot = () => root.document.getElementById('app') && mountDashboard(root.document);
       if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot);

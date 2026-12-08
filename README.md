@@ -1,16 +1,16 @@
-# Driftwatch
+# SmartWatcher
 
-### ▶ [Live demo: otisranson.github.io/Driftwatch](https://otisranson.github.io/Driftwatch/)
+### ▶ [Live demo: otisranson.github.io/SmartWatcher](https://otisranson.github.io/SmartWatcher/)
 
 **Information theory, applied to `top`.**
 
-![Driftwatch live on a Linux desktop: eight service lanes streaming CPU every 0.1 s, and the socket graph of who talks to whom](docs/live.gif)
+![SmartWatcher live on a Linux desktop: eight service lanes streaming CPU every 0.1 s, and the socket graph of who talks to whom](docs/live.gif)
 
 *Recorded live on a Linux VM: the 1-minute view streaming every 0.1 s. The chrome lane is the headless browser that made the recording.*
 
-> **The demo is simulated.** The server, processes, connections and faults on the demo page are made up. Run `node driftwatch.js --open` to watch your own Linux machine.
+> **The demo is simulated.** The server, processes, connections and faults on the demo page are made up. Run `node smartwatcher.js --open` to watch your own Linux machine.
 
-Driftwatch treats every service on a machine as two information sources. Each second, its CPU lands in a state (idle, light, busy, heavy, multi-core) and its memory moves (shrink, flat, grow). Driftwatch learns each service's usual mix from the last half hour, then measures, in bits, when a minute stops looking like the others, and which service's trouble spreads to which.
+SmartWatcher treats every service on a machine as two information sources. Each second, its CPU lands in a state (idle, light, busy, heavy, multi-core) and its memory moves (shrink, flat, grow). SmartWatcher learns each service's usual mix from the last half hour, then measures, in bits, when a minute stops looking like the others, and which service's trouble spreads to which.
 
 The demo is a simulated server (nginx, api, postgres, redis, worker, cron) that starts healthy with 20 minutes of history. Flip a switch to inject a fault: it starts after a short countdown and repeats while switched on.
 
@@ -40,7 +40,7 @@ The demo is a simulated server (nginx, api, postgres, redis, worker, cron) that 
 
 ## Run it
 
-Everything lives in one zero-dependency file, [`driftwatch.js`](driftwatch.js).
+Everything lives in one zero-dependency file, [`smartwatcher.js`](smartwatcher.js).
 
 **The demo:** open `index.html`, or serve the folder:
 
@@ -51,7 +51,7 @@ python3 -m http.server 8765   # then visit http://127.0.0.1:8765
 **Your own machine** (Linux, Node 18+):
 
 ```sh
-node driftwatch.js --open     # dashboard at http://127.0.0.1:8765
+node smartwatcher.js --open     # dashboard at http://127.0.0.1:8765
 ```
 
 The banner and status line show which machine you're watching (**Live · Hostname: …**). It listens on 127.0.0.1 only; nothing leaves the machine.
